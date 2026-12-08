@@ -1,0 +1,39 @@
+name: iPhone-IPA (kostenlos)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push-Berechtigung entfernen (geht mit kostenloser Apple-ID nicht)
+        run: |
+          python3 - <<'PY'
+          import re
+          s = open("project.yml", encoding="utf-8").read()
+          s2 = re.sub(r"    entitlements:\n      path: Config/VexoHub\.entitlements\n      properties:\n        aps-environment: development\n", "", s)
+          assert s != s2, "entitlements-Block nicht gefunden"
+          open("project.yml", "w", encoding="utf-8").write(s2)
+          PY
+      - run: brew install xcodegen && xcodegen generate
+      - name: Archivieren ohne Signatur
+        run: |
+          xcodebuild archive -project VexoHub.xcodeproj -scheme VexoHub -configuration Release \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/VexoHub.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -40
+          exit ${PIPESTATUS[0]}
+      - name: IPA packen
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/VexoHub.xcarchive/Products/Applications/VexoHub.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/VexoHub.ipa" Payload)
+          ls -lh VexoHub.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VexoHub-ipa
+          path: VexoHub.ipa
