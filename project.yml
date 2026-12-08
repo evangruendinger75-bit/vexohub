@@ -1,0 +1,74 @@
+# Xcode-Projekt wird daraus erzeugt:  brew install xcodegen && xcodegen generate
+name: VexoHub
+options:
+  bundleIdPrefix: de.vexodev
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: de
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""            # in Xcode oder per Build-Einstellung DEVELOPMENT_TEAM=… setzen
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"     # nur iPhone
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  VexoHub:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    entitlements:
+      path: Config/VexoHub.entitlements
+      properties:
+        aps-environment: development
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Vexo Hub
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Zum Scannen des QR-Codes aus VexoClips (Server verbinden)."
+        NSPhotoLibraryAddUsageDescription: "Damit du fertige Clips in deinen Fotos speichern kannst."
+        CFBundleURLTypes:
+          - CFBundleURLName: de.vexodev.hub
+            CFBundleURLSchemes: [vexohub]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.vexodev.hub
+        PRODUCT_NAME: VexoHub
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+  VexoHubTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: VexoHub
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/VexoHub.app/VexoHub
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  VexoHub:
+    build:
+      targets:
+        VexoHub: all
+        VexoHubTests: [test]
+    test:
+      targets: [VexoHubTests]
